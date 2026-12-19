@@ -1,0 +1,92 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: reading-list
+    description: Recent articles from engineering blogs
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /reading-list:
+    get:
+      operationId: getReadingList
+      tags: [reading-list]
+      summary: Get recent engineering articles
+      description: Fetches recent posts from the curated engineering blog list.
+      responses:
+        "200":
+          description: Recent articles and feed refresh metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadingListResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ReadingArticle:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+          format: uri
+        summary:
+          type: string
+        publishedAt:
+          type: string
+          format: date-time
+        blogName:
+          type: string
+        sourceUrl:
+          type: string
+          format: uri
+      required: [title, url, summary, publishedAt, blogName, sourceUrl]
+    ReadingListResponse:
+      type: object
+      properties:
+        articles:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReadingArticle"
+        refreshedAt:
+          type: string
+          format: date-time
+        sourceCount:
+          type: integer
+        feedCount:
+          type: integer
+        searchFallbackCount:
+          type: integer
+      required:
+        - articles
+        - refreshedAt
+        - sourceCount
+        - feedCount
+        - searchFallbackCount
+

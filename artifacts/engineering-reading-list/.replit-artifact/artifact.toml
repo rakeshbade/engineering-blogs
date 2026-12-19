@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Engineering Reading List"
+description = "A live, single-page reading list that gathers recent engineering articles from ByteByteGo's 79 favorite engineering blogs."
+version = "1.0.0"
+id = "artifacts/engineering-reading-list"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24366
+
+[services.development]
+run = "pnpm --filter @workspace/engineering-reading-list run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/engineering-reading-list", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/engineering-reading-list/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24366"
+BASE_PATH = "/"
